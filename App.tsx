@@ -4,12 +4,14 @@ import { BudgetsPage } from "./src/pages/budgets-page";
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { BudgetDetailtPage } from './src/pages/budget-detail-page';
+import { BudgetCreatePage } from './src/pages/budget-create-page';
 
 export type RootStackParamsList = {
   Home: undefined,
   BudgetDetail: {
     id: string
-  }
+  },
+  BudgetCreate: undefined
 }
 
 const Stack = createStackNavigator<RootStackParamsList>();
@@ -22,6 +24,7 @@ export default function App() {
           <Stack.Navigator screenOptions={{ headerShown: false }}>
             <Stack.Screen name="Home" component={BudgetsPage} />
             <Stack.Screen name='BudgetDetail' options={{}} component={BudgetDetailtPage} />
+            <Stack.Screen name='BudgetCreate' component={BudgetCreatePage} />
           </Stack.Navigator>
         </NavigationContainer>
       </BottomSheetModalProvider>

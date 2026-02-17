@@ -88,6 +88,7 @@ export function BudgetsPage() {
                 <TouchableOpacity
                     style={styles.button}
                     activeOpacity={0.7}
+                    onPress={() => navigation.navigate('BudgetCreate')}
                 >
                     <View>
                         <PlusCircleIcon color={'white'} size={20} />

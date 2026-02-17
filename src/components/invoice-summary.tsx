@@ -1,7 +1,11 @@
 import { CreditCard } from "lucide-react-native";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, TextInput, View } from "react-native";
 
-export function InvoiceSummary() {
+interface InvoiceSummaryProps {
+    type: 'view' | 'create'
+}
+
+export function InvoiceSummary({ type }: InvoiceSummaryProps) {
     return (
         <View style={styles.container}>
             <View style={styles.header}>
@@ -17,7 +21,18 @@ export function InvoiceSummary() {
                         <View style={styles.summaryItem}>
                             <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
                                 <Text style={{ fontSize: 13, }}>Desconto</Text>
-                                <Text style={styles.discount}>5% off</Text>
+                                {type === 'view' && (
+                                    <Text style={styles.discount}>5% off</Text>
+                                )}
+                                {type === 'create' && (
+                                    <View style={{ flexDirection: 'row', gap: 4, alignItems: 'center' }}>
+                                        <TextInput
+                                            style={styles.discountCreate}
+                                            keyboardType="numeric"
+                                        />
+                                        <Text style={{ fontWeight: '600', fontSize: 16 }}>%</Text>
+                                    </ View>
+                                )}
                             </View>
                             <Text style={{ color: '#30752F', fontSize: 13 }}>- R$ 200,00</Text>
                         </View>
@@ -69,7 +84,8 @@ const styles = StyleSheet.create({
     summaryItems: {
         paddingBottom: 10,
         borderBottomWidth: 1,
-        borderBottomColor: '#E6E5E5'
+        borderBottomColor: '#E6E5E5',
+        gap: 8
     },
     textSummaryTotal: {
         paddingTop: 10,
@@ -85,5 +101,21 @@ const styles = StyleSheet.create({
         color: '#30752F',
         fontSize: 12,
         alignItems: 'center'
+    },
+    discountCreate: {
+        minWidth: 50,
+        borderRadius: 9,
+        borderWidth: 1,
+        borderColor: '#E6E5E5',
+        padding: 4,
+        paddingLeft: 4,
+        paddingRight: 4,
+        fontSize: 12,
+        alignItems: 'center',
+        backgroundColor: '#F0F0F0',
+        color: '#000',
+        fontWeight: '700',
+        fontStyle: 'normal',
+        textAlign: 'center'
     }
 })

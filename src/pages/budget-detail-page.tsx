@@ -1,14 +1,15 @@
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
-import type { Budget } from "../components/budget-card";
-import { SafeAreaView } from "react-native-safe-area-context";
 import { useNavigation, useRoute, type RouteProp } from "@react-navigation/native";
+import { ChevronLeft } from "lucide-react-native";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import type { RootStackParamsList } from "../../App";
+import type { Budget } from "../components/budget-card";
+import { About } from "../components/budget-detail/about";
+import { ServiceFooter } from "../components/budget-detail/footer";
+import { Services } from "../components/services";
+import { InvoiceSummary } from "../components/invoice-summary";
 import { StatusComponent } from "../components/status-component";
 import { StatusType } from "../types/status-type";
-import { ArrowBigLeft, ArrowLeft, ChevronLeft } from "lucide-react-native";
-import { About } from "../components/budget-detail/about";
-import { InvoiceSummary } from "../components/budget-detail/invoice-summary";
-import { Services } from "../components/budget-detail/services";
 
 type DetailRouteProp = RouteProp<RootStackParamsList, 'BudgetDetail'>
 
@@ -39,8 +40,9 @@ export function BudgetDetailtPage() {
                 <StatusComponent status={StatusType.ENVIADO} />
             </View>
             <About />
-            <Services />
-            <InvoiceSummary />
+            <Services type="view" />
+            <InvoiceSummary type="view" />
+            <ServiceFooter />
         </SafeAreaView>
     )
 }
@@ -51,6 +53,7 @@ const styles = StyleSheet.create({
         flex: 1,
         backgroundColor: '#FAFAFA',
         flexDirection: 'column',
+        justifyContent: 'space-between',
         gap: 20
     },
     header: {
