@@ -1,13 +1,11 @@
-import BottomSheet, {
+import {
     BottomSheetBackdrop,
     BottomSheetModal,
-    BottomSheetModalProps,
-    BottomSheetView,
-
+    BottomSheetView
 } from '@gorhom/bottom-sheet';
 import { Check } from 'lucide-react-native';
 import { forwardRef, useCallback, useMemo } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 
 export const FilterBottomSheet = forwardRef<BottomSheetModal>(

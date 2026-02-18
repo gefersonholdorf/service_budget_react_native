@@ -1,12 +1,17 @@
 import { Plus, ScrollText } from "lucide-react-native";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { ServiceItem } from "./service-items";
+import { useRef } from "react";
+import type { BottomSheetModal } from "@gorhom/bottom-sheet";
+import { ServiceBottomCreate } from "./service-bottom-create";
 
 interface ServicesProps {
     type: 'view' | 'create'
 }
 
 export function Services({ type }: ServicesProps) {
+    const serviceBottomCreate = useRef<BottomSheetModal>(null)
+
     return (
         <View style={styles.container}>
             <View style={styles.header}>
@@ -17,11 +22,15 @@ export function Services({ type }: ServicesProps) {
             <ServiceItem type={type} />
             <ServiceItem type={type} />
             {type === 'create' && (
-                <TouchableOpacity style={styles.button}>
+                <TouchableOpacity
+                    style={styles.button}
+                    onPress={() => serviceBottomCreate.current?.present()}
+                >
                     <Plus color={'#6A46EB'} size={18} />
                     <Text style={{ color: '#6A46EB', fontWeight: '500' }}>Adicionar serviço</Text>
                 </TouchableOpacity>
             )}
+            <ServiceBottomCreate ref={serviceBottomCreate} />
         </View>
     )
 }

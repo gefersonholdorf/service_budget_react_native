@@ -57,6 +57,6 @@ const styles = StyleSheet.create({
         paddingBottom: 20,
     },
     content: {
-        gap: 10
+        gap: 15
     }
 })

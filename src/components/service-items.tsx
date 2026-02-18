@@ -13,7 +13,7 @@ export function ServiceItem({ type }: ServiceItemProps) {
                 <Text
                     numberOfLines={1}
                     ellipsizeMode="tail"
-                    style={{ fontSize: 13 }}
+                    style={{ fontSize: 13, color: '#676767' }}
                 >
                     Criação de wireframes e protótipos de alta fidelidade
                 </Text>
