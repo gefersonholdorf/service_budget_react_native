@@ -1,15 +1,35 @@
 import { Plus, ScrollText } from "lucide-react-native";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { FlatList, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { ServiceItem } from "./service-items";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import type { BottomSheetModal } from "@gorhom/bottom-sheet";
 import { ServiceBottomCreate } from "./service-bottom-create";
+import type { Service } from "../types/service";
 
 interface ServicesProps {
     type: 'view' | 'create'
+    services?: Service[]
 }
 
-export function Services({ type }: ServicesProps) {
+export function Services({ type, services }: ServicesProps) {
+    const [serviceList, setServicesList] = useState<Service[]>(services ?? [
+        {
+            id: '1',
+            title: 'Teste',
+            description: 'Descrição do teste',
+            price: 100,
+            quantity: 1,
+        }
+    ])
+
+    function handleAddService(service: Service) {
+        setServicesList(prev => [...prev, service])
+    }
+
+    function handleRemoveService(serviceId: string) {
+        setServicesList(prev => prev.filter(service => service.id !== serviceId))
+    }
+
     const serviceBottomCreate = useRef<BottomSheetModal>(null)
 
     return (
@@ -18,9 +38,9 @@ export function Services({ type }: ServicesProps) {
                 <ScrollText size={18} color={'#6A46EB'} />
                 <Text>Serviços incluídos</Text>
             </View>
-            <ServiceItem type={type} />
-            <ServiceItem type={type} />
-            <ServiceItem type={type} />
+            {serviceList.length > 0 && serviceList.map((item) => (
+                <ServiceItem key={item.id} type={type} service={item} />
+            ))}
             {type === 'create' && (
                 <TouchableOpacity
                     style={styles.button}
@@ -30,7 +50,7 @@ export function Services({ type }: ServicesProps) {
                     <Text style={{ color: '#6A46EB', fontWeight: '500' }}>Adicionar serviço</Text>
                 </TouchableOpacity>
             )}
-            <ServiceBottomCreate ref={serviceBottomCreate} />
+            <ServiceBottomCreate onAdd={handleAddService} onRemove={handleRemoveService} ref={serviceBottomCreate} />
         </View>
     )
 }

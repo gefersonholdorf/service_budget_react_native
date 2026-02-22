@@ -6,6 +6,7 @@ import { InvoiceSummary } from "../components/invoice-summary";
 import { BudgetCreateFooter } from "../components/budget-create/footer";
 import { BudgetCreateInfo } from "../components/budget-create/info";
 import { Services } from "../components/services";
+import { BudgetStatusCheckbox } from "../components/budget-create/status-checkbox";
 
 export function BudgetCreatePage() {
     const navigation = useNavigation()
@@ -30,6 +31,7 @@ export function BudgetCreatePage() {
                 showsVerticalScrollIndicator={false}
             >
                 <BudgetCreateInfo />
+                <BudgetStatusCheckbox />
                 <Services type="create" />
                 <InvoiceSummary type="create" />
             </ScrollView>

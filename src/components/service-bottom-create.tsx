@@ -3,11 +3,20 @@ import { Check, Minus, Plus, Trash } from "lucide-react-native";
 import { forwardRef, useCallback, useMemo, useState } from "react";
 import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import type { Service } from "../types/service";
 
-export const ServiceBottomCreate = forwardRef<BottomSheetModal>(
-    function ServiceBottomCreate(_, ref) {
+interface ServiceBottomCreateProps {
+    onAdd: (service: Service) => void
+    onRemove: (serviceId: string) => void
+}
+
+export const ServiceBottomCreate = forwardRef<BottomSheetModal, ServiceBottomCreateProps>(
+    function ServiceBottomCreate({ onAdd, onRemove }: ServiceBottomCreateProps, ref,) {
         const snapPoints = useMemo(() => ['60%'], [])
 
+        const [title, setTitle] = useState('')
+        const [description, setDescription] = useState('')
+        const [price, setPrice] = useState(0)
         const [quantityValue, setQuantityValue] = useState(1)
 
         function handleAddQuantity() {
@@ -23,6 +32,30 @@ export const ServiceBottomCreate = forwardRef<BottomSheetModal>(
         }
 
         function handleDelete() {
+            setTitle('')
+            setDescription('')
+            setPrice(0)
+            setQuantityValue(1)
+            if (ref && typeof ref !== "function" && ref?.current) {
+                ref.current.dismiss()
+            }
+        }
+
+        function handleAddService() {
+            const newService: Service = {
+                id: Math.random().toString(),
+                title: title,
+                description: description,
+                price: price,
+                quantity: quantityValue,
+            }
+
+            onAdd(newService)
+            setTitle('')
+            setDescription('')
+            setPrice(0)
+            setQuantityValue(1)
+
             if (ref && typeof ref !== "function" && ref?.current) {
                 ref.current.dismiss()
             }
@@ -53,17 +86,26 @@ export const ServiceBottomCreate = forwardRef<BottomSheetModal>(
                         <TextInput
                             placeholder="Título"
                             style={styles.input}
+                            placeholderTextColor={'#000'}
+                            value={title}
+                            onChangeText={setTitle}
                         />
                         <TextInput
                             multiline
                             placeholder="Descrição"
+                            placeholderTextColor={'#000'}
                             style={[styles.input, { minHeight: 100, textAlignVertical: 'top' }]}
+                            value={description}
+                            onChangeText={setDescription}
                         />
                         <View style={{ flexDirection: 'row', gap: 10 }}>
                             <TextInput
                                 keyboardType="numeric"
                                 placeholder="R$"
+                                placeholderTextColor={'#000'}
                                 style={styles.input}
+                                value={price <= 0 ? '' : price.toString()}
+                                onChangeText={(text) => setPrice(Number(text))}
                             />
                             <View style={styles.quantity}>
                                 <TouchableOpacity
@@ -91,7 +133,10 @@ export const ServiceBottomCreate = forwardRef<BottomSheetModal>(
                             >
                                 <Trash size={18} color={'red'} />
                             </TouchableOpacity>
-                            <TouchableOpacity style={[styles.button, { backgroundColor: '#6A46EB' }]}>
+                            <TouchableOpacity
+                                style={[styles.button, { backgroundColor: '#6A46EB' }]}
+                                onPress={handleAddService}
+                            >
                                 <Check size={18} color={'#fff'} />
                                 <Text style={{ color: '#FFF', fontWeight: '600' }}>Salvar</Text>
                             </TouchableOpacity>
@@ -124,7 +169,8 @@ const styles = StyleSheet.create({
         borderRadius: 18,
         padding: 10,
         paddingLeft: 10,
-        flex: 1
+        flex: 1,
+        color: '#000',
     },
     quantity: {
         flexDirection: 'row',
