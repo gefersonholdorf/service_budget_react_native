@@ -9,28 +9,34 @@ import type { Service } from "../types/service";
 interface ServicesProps {
     type: 'view' | 'create'
     services?: Service[]
+    onSetServices: (services: Service[]) => void
 }
 
-export function Services({ type, services }: ServicesProps) {
-    const [serviceList, setServicesList] = useState<Service[]>(services ?? [
-        {
-            id: '1',
-            title: 'Teste',
-            description: 'Descrição do teste',
-            price: 100,
-            quantity: 1,
-        }
-    ])
+export function Services({ type, services, onSetServices }: ServicesProps) {
 
     function handleAddService(service: Service) {
-        setServicesList(prev => [...prev, service])
+        if (!services) {
+            return
+        }
+        onSetServices([...services, service])
     }
 
     function handleRemoveService(serviceId: string) {
-        setServicesList(prev => prev.filter(service => service.id !== serviceId))
+        if (!services) {
+            return
+        }
+        onSetServices([...services.filter(service => service.id !== serviceId)])
     }
 
     const serviceBottomCreate = useRef<BottomSheetModal>(null)
+
+    if (!services) {
+        return (
+            <View>
+                <Text>Não tem</Text>
+            </View>
+        )
+    }
 
     return (
         <View style={styles.container}>
@@ -38,7 +44,7 @@ export function Services({ type, services }: ServicesProps) {
                 <ScrollText size={18} color={'#6A46EB'} />
                 <Text>Serviços incluídos</Text>
             </View>
-            {serviceList.length > 0 && serviceList.map((item) => (
+            {services && services.map((item) => (
                 <ServiceItem key={item.id} type={type} service={item} />
             ))}
             {type === 'create' && (

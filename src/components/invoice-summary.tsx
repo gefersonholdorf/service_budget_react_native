@@ -1,11 +1,15 @@
 import { CreditCard } from "lucide-react-native";
+import { useState } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
 
 interface InvoiceSummaryProps {
     type: 'view' | 'create'
+    subtotal: number
 }
 
-export function InvoiceSummary({ type }: InvoiceSummaryProps) {
+export function InvoiceSummary({ type, subtotal }: InvoiceSummaryProps) {
+    const [discount, setDiscount] = useState(0)
+
     return (
         <View style={styles.container}>
             <View style={styles.header}>
@@ -16,17 +20,19 @@ export function InvoiceSummary({ type }: InvoiceSummaryProps) {
                     <View style={styles.summaryItems}>
                         <View style={styles.summaryItem}>
                             <Text style={{ fontSize: 13 }}>Subtotal</Text>
-                            <Text style={{ fontSize: 13, textDecorationLine: 'line-through' }}>R$ 4.050,00</Text>
+                            <Text style={{ fontSize: 13, textDecorationLine: 'line-through' }}>R$ {subtotal ? subtotal.toFixed(2) : 0.00}</Text>
                         </View>
                         <View style={styles.summaryItem}>
                             <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
                                 <Text style={{ fontSize: 13, }}>Desconto</Text>
                                 {type === 'view' && (
-                                    <Text style={styles.discount}>5% off</Text>
+                                    <Text style={styles.discount}>{discount} %</Text>
                                 )}
                                 {type === 'create' && (
                                     <View style={{ flexDirection: 'row', gap: 4, alignItems: 'center' }}>
                                         <TextInput
+                                            value={discount ? String(discount) : ''}
+                                            onChangeText={(text) => setDiscount(Number(text))}
                                             style={styles.discountCreate}
                                             keyboardType="numeric"
                                         />
@@ -34,14 +40,14 @@ export function InvoiceSummary({ type }: InvoiceSummaryProps) {
                                     </ View>
                                 )}
                             </View>
-                            <Text style={{ color: '#30752F', fontSize: 13 }}>- R$ 200,00</Text>
+                            <Text style={{ color: '#30752F', fontSize: 13 }}>- R$ {subtotal ? (subtotal * discount / 100).toFixed(2) : '0.00'}</Text>
                         </View>
                     </View>
                     <View style={styles.summaryItem}>
                         <Text style={styles.textSummaryTotal}>Investimento total</Text>
                         <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 4 }}>
                             <Text style={{ fontSize: 12 }}>R$</Text>
-                            <Text style={styles.textSummaryTotal}>3.847,50</Text>
+                            <Text style={styles.textSummaryTotal}>{subtotal ? (subtotal - (subtotal * discount / 100)).toFixed(2) : '0.00'}</Text>
                         </View>
                     </View>
                 </View>

@@ -7,9 +7,22 @@ import { BudgetCreateFooter } from "../components/budget-create/footer";
 import { BudgetCreateInfo } from "../components/budget-create/info";
 import { Services } from "../components/services";
 import { BudgetStatusCheckbox } from "../components/budget-create/status-checkbox";
+import { useState } from "react";
+import type { Service } from "../types/service";
 
 export function BudgetCreatePage() {
     const navigation = useNavigation()
+    const [serviceList, setServicesList] = useState<Service[]>([
+        {
+            id: '1',
+            title: 'Teste',
+            description: 'Descrição do teste',
+            price: 100,
+            quantity: 1,
+        }
+    ])
+
+
     return (
         <SafeAreaView style={styles.container}>
             <View style={styles.header}>
@@ -32,8 +45,11 @@ export function BudgetCreatePage() {
             >
                 <BudgetCreateInfo />
                 <BudgetStatusCheckbox />
-                <Services type="create" />
-                <InvoiceSummary type="create" />
+                <Services type="create" services={serviceList} onSetServices={setServicesList} />
+                <InvoiceSummary
+                    type="create"
+                    subtotal={serviceList.reduce((total, item) => item.price * item.quantity + total, 0)}
+                />
             </ScrollView>
             <BudgetCreateFooter />
         </SafeAreaView>
