@@ -9,19 +9,39 @@ import { Services } from "../components/services";
 import { BudgetStatusCheckbox } from "../components/budget-create/status-checkbox";
 import { useState } from "react";
 import type { Service } from "../types/service";
+import { StatusType } from "../types/status-type";
+import { saveBudget, type IBudget } from "../http/budget-storage";
 
 export function BudgetCreatePage() {
     const navigation = useNavigation()
-    const [serviceList, setServicesList] = useState<Service[]>([
-        {
-            id: '1',
-            title: 'Teste',
-            description: 'Descrição do teste',
-            price: 100,
-            quantity: 1,
-        }
-    ])
+    const [serviceList, setServicesList] = useState<Service[]>([])
+    const [title, setTitle] = useState('')
+    const [client, setClient] = useState('')
+    const [status, setStatus] = useState<StatusType>(StatusType.RASCUNHO)
+    const [isPending, setIsPending] = useState(false)
 
+    async function handleCreateBudget() {
+        setIsPending(true)
+        const newBudget: IBudget = {
+            id: String(Date.now()),
+            title,
+            client,
+            status,
+            services: serviceList.map(service => ({
+                id: service.id,
+                name: service.title,
+                description: service.description,
+                price: service.price,
+                quantity: service.quantity
+            }))
+        }
+
+        console.log(newBudget)
+
+        await saveBudget(newBudget)
+        navigation.goBack()
+        setIsPending(false)
+    }
 
     return (
         <SafeAreaView style={styles.container}>
@@ -43,15 +63,15 @@ export function BudgetCreatePage() {
                 contentContainerStyle={styles.content}
                 showsVerticalScrollIndicator={false}
             >
-                <BudgetCreateInfo />
-                <BudgetStatusCheckbox />
+                <BudgetCreateInfo client={client} title={title} onSetTitle={setTitle} onSetClient={setClient} />
+                <BudgetStatusCheckbox selectStatus={status} onSelectStatus={setStatus} />
                 <Services type="create" services={serviceList} onSetServices={setServicesList} />
                 <InvoiceSummary
                     type="create"
                     subtotal={serviceList.reduce((total, item) => item.price * item.quantity + total, 0)}
                 />
             </ScrollView>
-            <BudgetCreateFooter />
+            <BudgetCreateFooter onCreateBudget={handleCreateBudget} onIsPending={isPending} />
         </SafeAreaView>
     )
 }

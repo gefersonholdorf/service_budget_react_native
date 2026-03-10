@@ -14,11 +14,21 @@ interface ServicesProps {
 
 export function Services({ type, services, onSetServices }: ServicesProps) {
 
+    const [selectedService, setSelectedService] = useState<Service | null>(null)
+
     function handleAddService(service: Service) {
         if (!services) {
             return
         }
         onSetServices([...services, service])
+    }
+
+    function handleSaveService(service: Service) {
+        if (!services) {
+            return
+        }
+        const servicesList = services.filter(item => item.id !== service.id)
+        onSetServices([...servicesList, service])
     }
 
     function handleRemoveService(serviceId: string) {
@@ -29,6 +39,11 @@ export function Services({ type, services, onSetServices }: ServicesProps) {
     }
 
     const serviceBottomCreate = useRef<BottomSheetModal>(null)
+
+    function handleEditService(service: Service) {
+        setSelectedService(service)
+        serviceBottomCreate.current?.present()
+    }
 
     if (!services) {
         return (
@@ -45,7 +60,7 @@ export function Services({ type, services, onSetServices }: ServicesProps) {
                 <Text>Serviços incluídos</Text>
             </View>
             {services && services.map((item) => (
-                <ServiceItem key={item.id} type={type} service={item} />
+                <ServiceItem key={item.id} type={type} service={item} onEdit={handleEditService} />
             ))}
             {type === 'create' && (
                 <TouchableOpacity
@@ -56,7 +71,7 @@ export function Services({ type, services, onSetServices }: ServicesProps) {
                     <Text style={{ color: '#6A46EB', fontWeight: '500' }}>Adicionar serviço</Text>
                 </TouchableOpacity>
             )}
-            <ServiceBottomCreate onAdd={handleAddService} onRemove={handleRemoveService} ref={serviceBottomCreate} />
+            <ServiceBottomCreate onSetService={setSelectedService} service={selectedService} onAdd={handleAddService} onEdit={handleSaveService} onRemove={handleRemoveService} ref={serviceBottomCreate} />
         </View>
     )
 }

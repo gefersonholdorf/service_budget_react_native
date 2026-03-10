@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import type { StatusType } from '../types/status-type'
+import type { Budget } from '../components/budget-card'
 
 export const ITEM_STORAGE_KEY = "@budget:items"
 
@@ -11,7 +12,7 @@ interface IService {
     quantity: number
 }
 
-interface IBudget {
+export interface IBudget {
     id: string
     title: string
     client: string
@@ -20,13 +21,27 @@ interface IBudget {
 }
 
 
-export async function getBudgets() {
+export async function getBudgets(): Promise<Budget[]> {
     try {
         const storage = await AsyncStorage.getItem(ITEM_STORAGE_KEY)
 
-        return storage ? JSON.parse(storage) : []
+        const budgets: IBudget[] = storage ? JSON.parse(storage) : []
+
+        if(budgets.length > 0) {
+            return budgets.reverse().map(budget => ({
+                id: budget.id,
+                title: budget.title,
+                client: budget.client,
+                amount: budget.services.reduce((total, item) => item.price * item.quantity + total, 0).toFixed(2),
+                status: budget.status
+            }))
+        }
+
+        return []
+
     } catch (error) {
         console.error('Error accessing budget storage:', error)
+        return []
     }
 }
 

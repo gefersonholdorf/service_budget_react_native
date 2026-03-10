@@ -1,13 +1,15 @@
 import { Pencil } from "lucide-react-native";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import type { Service } from "../types/service";
+import type { BottomSheetModal } from "@gorhom/bottom-sheet";
 
 interface ServiceItemProps {
     type: 'view' | 'create'
     service: Service
+    onEdit?: (service: Service) => void
 }
 
-export function ServiceItem({ type, service }: ServiceItemProps) {
+export function ServiceItem({ type, service, onEdit }: ServiceItemProps) {
     return (
         <View style={styles.container}>
             <View style={[styles.base, { flex: 1 }]}>
@@ -25,7 +27,11 @@ export function ServiceItem({ type, service }: ServiceItemProps) {
                 <Text style={{ fontSize: 13 }}>Qt: {service.quantity}</Text>
             </View>
             {type === 'create' && (
-                <Pencil color={'#6A46EB'} size={18} />
+                <TouchableOpacity
+                    onPress={() => onEdit?.(service)}
+                >
+                    <Pencil color={'#6A46EB'} size={18} />
+                </TouchableOpacity>
             )}
         </View>
     )

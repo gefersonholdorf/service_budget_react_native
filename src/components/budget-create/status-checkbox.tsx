@@ -4,9 +4,12 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { StatusComponent } from "../status-component";
 import { StatusType } from "../../types/status-type";
 
-export function BudgetStatusCheckbox() {
-    const [selectedStatus, setSelectedStatus] = useState<StatusType | null>(StatusType.RASCUNHO);
+interface BudgetStatusCheckboxProps {
+    selectStatus: StatusType
+    onSelectStatus: (status: StatusType) => void
+}
 
+export function BudgetStatusCheckbox({ selectStatus, onSelectStatus }: BudgetStatusCheckboxProps) {
     const statuses = [
         StatusType.RASCUNHO,
         StatusType.ENVIADO,
@@ -23,12 +26,12 @@ export function BudgetStatusCheckbox() {
 
             <View style={styles.gridContainer}>
                 {statuses.map((status) => {
-                    const isSelected = selectedStatus === status;
+                    const isSelected = selectStatus === status;
 
                     return (
                         <Pressable
                             key={status}
-                            onPress={() => setSelectedStatus(status)}
+                            onPress={() => onSelectStatus(status)}
                             style={styles.checkboxContainer}
                         >
                             <View style={[styles.checkbox, isSelected && styles.checked]}>

@@ -1,7 +1,14 @@
 import { Info, Store } from "lucide-react-native"
 import { StyleSheet, Text, TextInput, View } from "react-native"
 
-export function BudgetCreateInfo() {
+export interface BudgetCreateInfoProps {
+    title: string
+    client: string
+    onSetTitle: (title: string) => void
+    onSetClient: (client: string) => void
+}
+
+export function BudgetCreateInfo({ title, client, onSetTitle, onSetClient }: BudgetCreateInfoProps) {
     return (
         <View style={styles.container}>
             <View style={styles.header}>
@@ -13,11 +20,15 @@ export function BudgetCreateInfo() {
                     style={styles.input}
                     placeholder="Título"
                     placeholderTextColor={'#000'}
+                    value={title}
+                    onChangeText={onSetTitle}
                 />
                 <TextInput
                     style={styles.input}
                     placeholder="Cliente"
                     placeholderTextColor={'#000'}
+                    value={client}
+                    onChangeText={onSetClient}
                 />
             </View>
         </View>

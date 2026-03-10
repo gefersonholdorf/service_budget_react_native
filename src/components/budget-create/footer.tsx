@@ -1,20 +1,50 @@
 import { useNavigation } from "@react-navigation/native";
 import { Check } from "lucide-react-native";
-import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
-export function BudgetCreateFooter() {
+export interface BudgetCreateFooterProps {
+    onCreateBudget: () => void
+    onIsPending: boolean
+}
+
+export function BudgetCreateFooter({ onCreateBudget, onIsPending }: BudgetCreateFooterProps) {
     const navigation = useNavigation()
     return (
         <View style={styles.container}>
             <TouchableOpacity
                 style={[styles.button, { backgroundColor: '#FAFAFA' }]}
                 onPress={() => navigation.goBack()}
+                disabled={onIsPending}
             >
-                <Text style={{ color: '#6A46EB', fontWeight: '600' }}>Cancelar</Text>
+                {onIsPending ? (
+                    <>
+                        <ActivityIndicator size="small" color="#4F46E5" />
+                        <Text style={{ color: '#6A46EB', fontWeight: '600' }}>
+                            Cancelar
+                        </Text>
+                    </>
+                ) : (
+                    <Text style={{ color: '#6A46EB', fontWeight: '600' }}>
+                        Cancelar
+                    </Text>
+                )}
             </TouchableOpacity>
-            <TouchableOpacity style={[styles.button, { backgroundColor: '#6A46EB' }]}>
-                <Check size={18} color={'#fff'} />
-                <Text style={{ color: '#FFF', fontWeight: '600' }}>Salvar</Text>
+            <TouchableOpacity
+                style={[styles.button, { backgroundColor: '#6A46EB' }]}
+                onPress={() => onCreateBudget()}
+                disabled={onIsPending}
+            >
+                {onIsPending ? (
+                    <>
+                        <ActivityIndicator size="small" color="#fff" />
+                        <Text style={{ color: '#FFF', fontWeight: '600' }}>Salvar</Text>
+                    </>
+
+                ) : (
+                    <>
+                        <Text style={{ color: '#FFF', fontWeight: '600' }}>Salvar</Text>
+                    </>
+                )}
             </TouchableOpacity>
         </View>
     )

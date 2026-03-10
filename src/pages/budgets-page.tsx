@@ -4,68 +4,11 @@ import { StatusType } from '../types/status-type';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { PlusCircleIcon } from 'lucide-react-native';
 import { FilterBudget } from '../components/filter-budget';
-import { useNavigation } from '@react-navigation/native';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamsList } from '../../App';
-
-const items: Budget[] = [
-    {
-        id: '1',
-        title: 'Desenvolvimento de Aplicativo',
-        client: 'JHT Tecnologia',
-        amount: '1.000,00',
-        status: StatusType.APROVADO
-    },
-    {
-        id: '2',
-        title: 'Criação de Website',
-        client: 'Alpha Sistemas',
-        amount: '2.500,00',
-        status: StatusType.RASCUNHO
-    },
-    {
-        id: '3',
-        title: 'Sistema Interno',
-        client: 'Beta Solutions',
-        amount: '3.200,00',
-        status: StatusType.ENVIADO
-    },
-    {
-        id: '4',
-        title: 'Manutenção de API',
-        client: 'Gamma Tech',
-        amount: '850,00',
-        status: StatusType.RECUSADO
-    },
-    {
-        id: '5',
-        title: 'Desenvolvimento de Aplicativo',
-        client: 'JHT Tecnologia',
-        amount: '1.000,00',
-        status: StatusType.APROVADO
-    },
-    {
-        id: '6',
-        title: 'Criação de Website',
-        client: 'Alpha Sistemas',
-        amount: '2.500,00',
-        status: StatusType.RASCUNHO
-    },
-    {
-        id: '7',
-        title: 'Sistema Interno',
-        client: 'Beta Solutions',
-        amount: '3.200,00',
-        status: StatusType.ENVIADO
-    },
-    {
-        id: '8',
-        title: 'Manutenção de API',
-        client: 'Gamma Tech',
-        amount: '850,00',
-        status: StatusType.RECUSADO
-    }
-]
+import { useCallback, useEffect, useState } from 'react';
+import { getBudgets } from '../http/budget-storage';
 
 type NavigationProps = NativeStackNavigationProp<
     RootStackParamsList,
@@ -74,6 +17,19 @@ type NavigationProps = NativeStackNavigationProp<
 
 export function BudgetsPage() {
     const navigation = useNavigation<NavigationProps>()
+    const [budgets, setBudgets] = useState<Budget[]>([])
+
+    async function handleFetchBudgets() {
+        const budgetsList = await getBudgets()
+        setBudgets(budgetsList)
+    }
+
+    useFocusEffect(
+        useCallback(() => {
+            handleFetchBudgets()
+        }, [])
+    )
+
     return (
         <SafeAreaView style={styles.container}>
             <View style={styles.header}>
@@ -99,7 +55,7 @@ export function BudgetsPage() {
             <FilterBudget />
             <FlatList
                 style={{ width: '100%', flex: 1 }}
-                data={items}
+                data={budgets}
                 keyExtractor={item => item.id}
                 renderItem={({ item }) => (
                     <TouchableOpacity

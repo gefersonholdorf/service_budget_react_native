@@ -1,23 +1,26 @@
 import { BottomSheetBackdrop, BottomSheetModal, BottomSheetView } from "@gorhom/bottom-sheet";
 import { Check, Minus, Plus, Trash } from "lucide-react-native";
-import { forwardRef, useCallback, useMemo, useState } from "react";
+import { forwardRef, useCallback, useEffect, useMemo, useState } from "react";
 import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { Service } from "../types/service";
 
 interface ServiceBottomCreateProps {
     onAdd: (service: Service) => void
+    onEdit?: (service: Service) => void
     onRemove: (serviceId: string) => void
+    service: Service | null
+    onSetService: (service: Service | null) => void
 }
 
 export const ServiceBottomCreate = forwardRef<BottomSheetModal, ServiceBottomCreateProps>(
-    function ServiceBottomCreate({ onAdd, onRemove }: ServiceBottomCreateProps, ref,) {
+    function ServiceBottomCreate({ onAdd, onRemove, onEdit, service, onSetService }: ServiceBottomCreateProps, ref,) {
         const snapPoints = useMemo(() => ['60%'], [])
 
-        const [title, setTitle] = useState('')
-        const [description, setDescription] = useState('')
-        const [price, setPrice] = useState(0)
-        const [quantityValue, setQuantityValue] = useState(1)
+        const [title, setTitle] = useState(service ? service.title : '')
+        const [description, setDescription] = useState(service ? service.description : '')
+        const [price, setPrice] = useState(service ? service.price : 0)
+        const [quantityValue, setQuantityValue] = useState(service ? service.quantity : 1)
 
         function handleAddQuantity() {
             setQuantityValue((prev) => prev + 1)
@@ -32,16 +35,44 @@ export const ServiceBottomCreate = forwardRef<BottomSheetModal, ServiceBottomCre
         }
 
         function handleDelete() {
+            if (!service) {
+                return
+            }
             setTitle('')
             setDescription('')
             setPrice(0)
             setQuantityValue(1)
+            onRemove(service.id)
+            onSetService(null)
             if (ref && typeof ref !== "function" && ref?.current) {
                 ref.current.dismiss()
             }
         }
 
-        function handleAddService() {
+        function handleSaveService() {
+
+            if (service) {
+                const updatedService: Service = {
+                    id: service.id,
+                    title,
+                    description,
+                    price,
+                    quantity: quantityValue,
+                }
+                onEdit?.(updatedService)
+
+                if (ref && typeof ref !== "function" && ref?.current) {
+                    ref.current.dismiss()
+                }
+
+                setTitle('')
+                setDescription('')
+                setPrice(0)
+                setQuantityValue(1)
+                onSetService(null)
+                return
+            }
+
             const newService: Service = {
                 id: Math.random().toString(),
                 title: title,
@@ -60,6 +91,15 @@ export const ServiceBottomCreate = forwardRef<BottomSheetModal, ServiceBottomCre
                 ref.current.dismiss()
             }
         }
+
+        useEffect(() => {
+            if (service) {
+                setTitle(service.title)
+                setDescription(service.description)
+                setPrice(service.price)
+                setQuantityValue(service.quantity)
+            }
+        }, [service])
 
         const renderBackdrop = useCallback((props: any) => (
             <BottomSheetBackdrop
@@ -135,7 +175,7 @@ export const ServiceBottomCreate = forwardRef<BottomSheetModal, ServiceBottomCre
                             </TouchableOpacity>
                             <TouchableOpacity
                                 style={[styles.button, { backgroundColor: '#6A46EB' }]}
-                                onPress={handleAddService}
+                                onPress={handleSaveService}
                             >
                                 <Check size={18} color={'#fff'} />
                                 <Text style={{ color: '#FFF', fontWeight: '600' }}>Salvar</Text>

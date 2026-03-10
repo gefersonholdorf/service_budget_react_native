@@ -20,7 +20,7 @@ export function InvoiceSummary({ type, subtotal }: InvoiceSummaryProps) {
                     <View style={styles.summaryItems}>
                         <View style={styles.summaryItem}>
                             <Text style={{ fontSize: 13 }}>Subtotal</Text>
-                            <Text style={{ fontSize: 13, textDecorationLine: 'line-through' }}>R$ {subtotal ? subtotal.toFixed(2) : 0.00}</Text>
+                            <Text style={{ fontSize: 13, textDecorationLine: 'line-through' }}>R$ {subtotal ? subtotal.toFixed(2) : '0.00'}</Text>
                         </View>
                         <View style={styles.summaryItem}>
                             <View style={{ flexDirection: 'row', gap: 8, alignItems: 'center' }}>
