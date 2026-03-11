@@ -4,8 +4,8 @@ import type { Budget } from '../components/budget-card'
 
 export const ITEM_STORAGE_KEY = "@budget:items"
 
-interface IService {
-    id: string
+export interface IService {
+    id?: string
     name: string
     description: string
     price: number
@@ -17,27 +17,68 @@ export interface IBudget {
     title: string
     client: string
     status: StatusType
+    discount: number
     services: IService[]
+    createdAt?: string
+    updatedAt?: string
 }
 
+export interface BudgetFiltering {
+    status?: StatusType
+    orderBy?: 'asc' | 'desc'
+    orderByAmount?: 'asc' | 'desc'
+    title?: string
+}
 
-export async function getBudgets(): Promise<Budget[]> {
+export async function getBudgets({
+    status,
+    orderBy,
+    orderByAmount,
+    title
+}: BudgetFiltering): Promise<Budget[]> {
     try {
         const storage = await AsyncStorage.getItem(ITEM_STORAGE_KEY)
 
         const budgets: IBudget[] = storage ? JSON.parse(storage) : []
 
-        if(budgets.length > 0) {
-            return budgets.reverse().map(budget => ({
-                id: budget.id,
-                title: budget.title,
-                client: budget.client,
-                amount: budget.services.reduce((total, item) => item.price * item.quantity + total, 0).toFixed(2),
-                status: budget.status
-            }))
+        let filtered = status
+            ? budgets.filter(budget => budget.status === status)
+            : budgets
+        filtered = title ? filtered.filter(budget =>
+                budget.title.toLowerCase().includes(title.toLowerCase())
+            )
+            : filtered
+        const finalOrderBy = orderBy ?? 'desc'
+
+        if (orderByAmount) {
+            filtered.sort((a, b) => {
+                const totalA = a.services.reduce((t, s) => t + s.price * s.quantity, 0)
+                const totalB = b.services.reduce((t, s) => t + s.price * s.quantity, 0)
+
+                return orderByAmount === 'asc'
+                    ? totalA - totalB
+                    : totalB - totalA
+            })
+        } else {
+            filtered.sort((a, b) => {
+                const dateA = new Date(a.createdAt ?? '').getTime()
+                const dateB = new Date(b.createdAt ?? '').getTime()
+
+                return finalOrderBy === 'asc'
+                    ? dateA - dateB
+                    : dateB - dateA
+            })
         }
 
-        return []
+        return filtered.map(budget => ({
+            id: budget.id,
+            title: budget.title,
+            client: budget.client,
+            amount: budget.services
+                .reduce((total, item) => item.price * item.quantity + total, 0)
+                .toFixed(2),
+            status: budget.status
+        }))
 
     } catch (error) {
         console.error('Error accessing budget storage:', error)
@@ -45,18 +86,30 @@ export async function getBudgets(): Promise<Budget[]> {
     }
 }
 
-export async function getBudgetById(id:string) {
+export async function getBudgetById(id:string): Promise<IBudget | null> {
     try {
         const storage = await AsyncStorage.getItem(ITEM_STORAGE_KEY)
         
         if(!storage) return null
 
-        const budgets: IBudget[] = JSON.parse(storage) 
+        const budgets: IBudget[]  = JSON.parse(storage) 
         const budget = budgets.find(budget => budget.id === id)
 
-        return budget || null
+        if(!budget) return null
+
+        return {
+            id: budget.id,
+            title: budget.title,
+            client: budget.client,
+            status: budget.status,
+            discount: budget.discount,
+            services: budget.services,
+            createdAt: budget.createdAt,
+            updatedAt: budget.updatedAt
+        }
     } catch (error) {
         console.error('Error accessing budget storage:', error)
+        return null
     }
 }
 

@@ -8,7 +8,7 @@ import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import type { RootStackParamsList } from '../../App';
 import { useCallback, useEffect, useState } from 'react';
-import { getBudgets } from '../http/budget-storage';
+import { getBudgets, type BudgetFiltering } from '../http/budget-storage';
 
 type NavigationProps = NativeStackNavigationProp<
     RootStackParamsList,
@@ -19,15 +19,17 @@ export function BudgetsPage() {
     const navigation = useNavigation<NavigationProps>()
     const [budgets, setBudgets] = useState<Budget[]>([])
 
+    const [filterStatus, setFilterStatus] = useState<BudgetFiltering | null>({ orderBy: 'desc' })
+
     async function handleFetchBudgets() {
-        const budgetsList = await getBudgets()
+        const budgetsList = await getBudgets(filterStatus ?? {})
         setBudgets(budgetsList)
     }
 
     useFocusEffect(
         useCallback(() => {
             handleFetchBudgets()
-        }, [])
+        }, [filterStatus])
     )
 
     return (
@@ -38,7 +40,7 @@ export function BudgetsPage() {
                         Orçamentos
                     </Text>
                     <Text style={{ fontSize: 16, fontWeight: '400' }}>
-                        Você tem 1 item em rascunho
+                        Você tem {budgets.filter(b => b.status === StatusType.RASCUNHO).length} itens em rascunho
                     </Text>
                 </View>
                 <TouchableOpacity
@@ -52,21 +54,25 @@ export function BudgetsPage() {
                     <Text style={{ color: '#FFF', fontWeight: '600' }}>Novo</Text>
                 </TouchableOpacity>
             </View>
-            <FilterBudget />
-            <FlatList
-                style={{ width: '100%', flex: 1 }}
-                data={budgets}
-                keyExtractor={item => item.id}
-                renderItem={({ item }) => (
-                    <TouchableOpacity
-                        activeOpacity={0.8}
-                        onPress={() => navigation.navigate('BudgetDetail', { id: item.id })}
-                    >
-                        <BudgetCard budget={item} />
-                    </TouchableOpacity>
-                )}
-                ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
-            />
+            <FilterBudget filtering={filterStatus} onSetFiltering={setFilterStatus} />
+            {budgets.length > 0 ? (
+                <FlatList
+                    style={{ width: '100%', flex: 1 }}
+                    data={budgets}
+                    keyExtractor={item => item.id}
+                    renderItem={({ item }) => (
+                        <TouchableOpacity
+                            activeOpacity={0.8}
+                            onPress={() => navigation.navigate('BudgetDetail', { id: item.id })}
+                        >
+                            <BudgetCard budget={item} />
+                        </TouchableOpacity>
+                    )}
+                    ItemSeparatorComponent={() => <View style={{ height: 10 }} />}
+                />
+            ) : (
+                <Text style={{ flex: 1 }}>Nenhum orçamento encontrado.</Text>
+            )}
         </SafeAreaView >
     )
 }

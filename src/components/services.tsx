@@ -5,42 +5,43 @@ import { useRef, useState } from "react";
 import type { BottomSheetModal } from "@gorhom/bottom-sheet";
 import { ServiceBottomCreate } from "./service-bottom-create";
 import type { Service } from "../types/service";
+import type { IService } from "../http/budget-storage";
 
 interface ServicesProps {
     type: 'view' | 'create'
-    services?: Service[]
-    onSetServices: (services: Service[]) => void
+    services?: IService[]
+    onSetServices?: (services: IService[]) => void
 }
 
 export function Services({ type, services, onSetServices }: ServicesProps) {
 
-    const [selectedService, setSelectedService] = useState<Service | null>(null)
+    const [selectedService, setSelectedService] = useState<IService | null>(null)
 
-    function handleAddService(service: Service) {
+    function handleAddService(service: IService) {
         if (!services) {
             return
         }
-        onSetServices([...services, service])
+        onSetServices?.([...services, service])
     }
 
-    function handleSaveService(service: Service) {
+    function handleSaveService(service: IService) {
         if (!services) {
             return
         }
         const servicesList = services.filter(item => item.id !== service.id)
-        onSetServices([...servicesList, service])
+        onSetServices?.([...servicesList, service])
     }
 
     function handleRemoveService(serviceId: string) {
         if (!services) {
             return
         }
-        onSetServices([...services.filter(service => service.id !== serviceId)])
+        onSetServices?.([...services.filter(service => service.id !== serviceId)])
     }
 
     const serviceBottomCreate = useRef<BottomSheetModal>(null)
 
-    function handleEditService(service: Service) {
+    function handleEditService(service: IService) {
         setSelectedService(service)
         serviceBottomCreate.current?.present()
     }

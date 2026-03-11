@@ -2,7 +2,14 @@ import { Store } from "lucide-react-native";
 import { StyleSheet, Text, View } from "react-native";
 import { AboutItem } from "./about-item";
 
-export function About() {
+export interface AboutProps {
+    title: string
+    client: string
+    createdAt: string
+    updatedAt: string
+}
+
+export function About({ title, client, createdAt, updatedAt }: AboutProps) {
     return (
         <View style={styles.container}>
             <View style={{ flexDirection: 'row', gap: 10, justifyContent: 'center', alignItems: 'center', borderBottomWidth: 1, borderBottomColor: '#E6E5E5', paddingBottom: 10 }}>
@@ -10,16 +17,16 @@ export function About() {
                     <Store size={20} color={'#6A46EB'} />
                 </View>
                 <Text style={styles.title}>
-                    Desenvolvimento de aplicativo de loja online
+                    {title}
                 </Text>
             </View>
             <View style={{ flexDirection: 'column' }}>
                 <View>
-                    <AboutItem title="Cliente" value="Soluções Tecnológicas Beta" />
+                    <AboutItem title="Cliente" value={client} />
                 </View>
                 <View style={styles.footer}>
-                    <AboutItem title="Criado em" value="09/02/2026" style={{ flex: 1 }} />
-                    <AboutItem title="Atualizado em" value="10/02/2026" style={{ flex: 1 }} />
+                    <AboutItem title="Criado em" value={createdAt} style={{ flex: 1 }} />
+                    <AboutItem title="Atualizado em" value={updatedAt} style={{ flex: 1 }} />
                 </View>
             </View>
         </View>

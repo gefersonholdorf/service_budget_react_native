@@ -5,11 +5,11 @@ import { StyleSheet, Text, TextInput, View } from "react-native";
 interface InvoiceSummaryProps {
     type: 'view' | 'create'
     subtotal: number
+    discount: number
+    onSetDiscount?: (discount: number) => void
 }
 
-export function InvoiceSummary({ type, subtotal }: InvoiceSummaryProps) {
-    const [discount, setDiscount] = useState(0)
-
+export function InvoiceSummary({ type, subtotal, discount, onSetDiscount }: InvoiceSummaryProps) {
     return (
         <View style={styles.container}>
             <View style={styles.header}>
@@ -32,7 +32,7 @@ export function InvoiceSummary({ type, subtotal }: InvoiceSummaryProps) {
                                     <View style={{ flexDirection: 'row', gap: 4, alignItems: 'center' }}>
                                         <TextInput
                                             value={discount ? String(discount) : ''}
-                                            onChangeText={(text) => setDiscount(Number(text))}
+                                            onChangeText={(text) => onSetDiscount?.(Number(text))}
                                             style={styles.discountCreate}
                                             keyboardType="numeric"
                                         />

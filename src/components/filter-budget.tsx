@@ -3,14 +3,22 @@ import { useRef } from "react";
 import { StyleSheet, TextInput, TouchableOpacity, View } from "react-native";
 import { FilterBottomSheet } from "./filter-bottom";
 import BottomSheet, { type BottomSheetModal } from '@gorhom/bottom-sheet';
+import type { BudgetFiltering } from "../http/budget-storage";
 
-export function FilterBudget() {
+interface FilterBudgetProps {
+    filtering: BudgetFiltering | null
+    onSetFiltering: (filtering: BudgetFiltering) => void
+}
+
+export function FilterBudget({ filtering, onSetFiltering }: FilterBudgetProps) {
     const bottomSheetRef = useRef<BottomSheetModal>(null);
     return (
         <View style={styles.container}>
             <TextInput
-                style={styles.input} placeholder="Título ou cliente..."
+                style={styles.input} placeholder="Título..."
                 placeholderTextColor="#999"
+                value={filtering?.title ?? ''}
+                onChangeText={(text) => onSetFiltering({ ...filtering, title: text })}
             />
             <TouchableOpacity
                 style={styles.button}
@@ -19,7 +27,7 @@ export function FilterBudget() {
                 <SlidersHorizontal color={"#6A46EB"} />
             </TouchableOpacity>
 
-            <FilterBottomSheet ref={bottomSheetRef} />
+            <FilterBottomSheet ref={bottomSheetRef} filtering={filtering} onSetFiltering={onSetFiltering} />
         </View >
     )
 }

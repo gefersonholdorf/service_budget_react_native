@@ -4,20 +4,21 @@ import { forwardRef, useCallback, useEffect, useMemo, useState } from "react";
 import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import type { Service } from "../types/service";
+import type { IService } from "../http/budget-storage";
 
 interface ServiceBottomCreateProps {
-    onAdd: (service: Service) => void
-    onEdit?: (service: Service) => void
+    onAdd: (service: IService) => void
+    onEdit?: (service: IService) => void
     onRemove: (serviceId: string) => void
-    service: Service | null
-    onSetService: (service: Service | null) => void
+    service: IService | null
+    onSetService: (service: IService | null) => void
 }
 
 export const ServiceBottomCreate = forwardRef<BottomSheetModal, ServiceBottomCreateProps>(
     function ServiceBottomCreate({ onAdd, onRemove, onEdit, service, onSetService }: ServiceBottomCreateProps, ref,) {
         const snapPoints = useMemo(() => ['60%'], [])
 
-        const [title, setTitle] = useState(service ? service.title : '')
+        const [title, setTitle] = useState(service ? service.name : '')
         const [description, setDescription] = useState(service ? service.description : '')
         const [price, setPrice] = useState(service ? service.price : 0)
         const [quantityValue, setQuantityValue] = useState(service ? service.quantity : 1)
@@ -42,7 +43,7 @@ export const ServiceBottomCreate = forwardRef<BottomSheetModal, ServiceBottomCre
             setDescription('')
             setPrice(0)
             setQuantityValue(1)
-            onRemove(service.id)
+            onRemove(service.id!)
             onSetService(null)
             if (ref && typeof ref !== "function" && ref?.current) {
                 ref.current.dismiss()
@@ -52,9 +53,9 @@ export const ServiceBottomCreate = forwardRef<BottomSheetModal, ServiceBottomCre
         function handleSaveService() {
 
             if (service) {
-                const updatedService: Service = {
-                    id: service.id,
-                    title,
+                const updatedService: IService = {
+                    id: service.id!,
+                    name: title,
                     description,
                     price,
                     quantity: quantityValue,
@@ -73,9 +74,9 @@ export const ServiceBottomCreate = forwardRef<BottomSheetModal, ServiceBottomCre
                 return
             }
 
-            const newService: Service = {
+            const newService: IService = {
                 id: Math.random().toString(),
-                title: title,
+                name: title,
                 description: description,
                 price: price,
                 quantity: quantityValue,
@@ -94,7 +95,7 @@ export const ServiceBottomCreate = forwardRef<BottomSheetModal, ServiceBottomCre
 
         useEffect(() => {
             if (service) {
-                setTitle(service.title)
+                setTitle(service.name)
                 setDescription(service.description)
                 setPrice(service.price)
                 setQuantityValue(service.quantity)

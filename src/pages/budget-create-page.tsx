@@ -1,43 +1,44 @@
 import { useNavigation } from "@react-navigation/native";
 import { ChevronLeft } from "lucide-react-native";
+import { useState } from "react";
 import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { InvoiceSummary } from "../components/invoice-summary";
 import { BudgetCreateFooter } from "../components/budget-create/footer";
 import { BudgetCreateInfo } from "../components/budget-create/info";
-import { Services } from "../components/services";
 import { BudgetStatusCheckbox } from "../components/budget-create/status-checkbox";
-import { useState } from "react";
-import type { Service } from "../types/service";
+import { InvoiceSummary } from "../components/invoice-summary";
+import { Services } from "../components/services";
+import { saveBudget, type IBudget, type IService } from "../http/budget-storage";
 import { StatusType } from "../types/status-type";
-import { saveBudget, type IBudget } from "../http/budget-storage";
 
 export function BudgetCreatePage() {
     const navigation = useNavigation()
-    const [serviceList, setServicesList] = useState<Service[]>([])
+    const [serviceList, setServicesList] = useState<IService[]>([])
     const [title, setTitle] = useState('')
     const [client, setClient] = useState('')
     const [status, setStatus] = useState<StatusType>(StatusType.RASCUNHO)
     const [isPending, setIsPending] = useState(false)
+    const [discount, setDiscount] = useState(0)
 
     async function handleCreateBudget() {
         setIsPending(true)
+        const today = new Date().toLocaleDateString('pt-BR')
         const newBudget: IBudget = {
             id: String(Date.now()),
             title,
             client,
             status,
+            discount,
+            createdAt: today,
+            updatedAt: today,
             services: serviceList.map(service => ({
                 id: service.id,
-                name: service.title,
+                name: service.name,
                 description: service.description,
                 price: service.price,
                 quantity: service.quantity
             }))
         }
-
-        console.log(newBudget)
-
         await saveBudget(newBudget)
         navigation.goBack()
         setIsPending(false)
@@ -69,6 +70,8 @@ export function BudgetCreatePage() {
                 <InvoiceSummary
                     type="create"
                     subtotal={serviceList.reduce((total, item) => item.price * item.quantity + total, 0)}
+                    discount={discount}
+                    onSetDiscount={setDiscount}
                 />
             </ScrollView>
             <BudgetCreateFooter onCreateBudget={handleCreateBudget} onIsPending={isPending} />

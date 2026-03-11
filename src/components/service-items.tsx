@@ -2,18 +2,19 @@ import { Pencil } from "lucide-react-native";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import type { Service } from "../types/service";
 import type { BottomSheetModal } from "@gorhom/bottom-sheet";
+import type { IService } from "../http/budget-storage";
 
 interface ServiceItemProps {
     type: 'view' | 'create'
-    service: Service
-    onEdit?: (service: Service) => void
+    service: IService
+    onEdit?: (service: IService) => void
 }
 
 export function ServiceItem({ type, service, onEdit }: ServiceItemProps) {
     return (
         <View style={styles.container}>
             <View style={[styles.base, { flex: 1 }]}>
-                <Text style={{ fontWeight: '800' }}>{service.title}</Text>
+                <Text style={{ fontWeight: '800' }}>{service.name}</Text>
                 <Text
                     numberOfLines={1}
                     ellipsizeMode="tail"
